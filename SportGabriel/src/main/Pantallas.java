@@ -6,10 +6,12 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -26,6 +28,7 @@ public class Pantallas extends JFrame {
 
 	private JTabbedPane tabbedPane;
 
+	//Socios
 	private JPanel panelSocio;
 	private JTextField campoNombre;
 	private JTextField campoApellidos;
@@ -45,6 +48,12 @@ public class Pantallas extends JFrame {
 	private JTable tablaSocios;
 	private DefaultTableModel modeloSocio;
 	private JScrollPane scrollSocios;
+	
+	//Actividades
+	private JComboBox<String> comboActividad;
+	private JLabel lblAforoMaximo;
+	private JLabel lblAforoLibre;
+	private ArrayList<Actividades> listaActividades;
 
 	public Pantallas() {
 		setTitle("Gimnasio de Gabriel");
@@ -58,8 +67,65 @@ public class Pantallas extends JFrame {
 		setSize(720, 620);
 		setLocationRelativeTo(null);
 	}
+	
+	public static class Actividades {
+		private final String nombre;
+		private final int aforoMaximo;
+		private int inscritos;
+
+		public Actividades(String nombre, int aforoMaximo, int inscritos) {
+			this.nombre = nombre;
+			this.aforoMaximo = aforoMaximo;
+			this.inscritos = inscritos;
+		}
+
+		public String getNombre() {
+			return nombre;
+		}
+
+		public int getAforoMaximo() {
+			return aforoMaximo;
+		}
+
+		public int getInscritos() {
+			return Math.max(0, aforoMaximo - inscritos);
+		}
+	}
 
 	private void crearVentanaActividades() {
+		JPanel panelActividades = new JPanel(new BorderLayout(10, 10));
+
+		listaActividades = new ArrayList<>();
+		listaActividades.add(new Actividades("Yoga", 20, 4));
+		listaActividades.add(new Actividades("Spinning", 15, 15));
+		listaActividades.add(new Actividades("Pilates", 18, 6));
+		listaActividades.add(new Actividades("CrossFit", 12, 5));
+
+		JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
+		panelSuperior.add(new JLabel("Actividad:"));
+
+		comboActividad = new JComboBox<>();
+		for (Actividades act : listaActividades) {
+			comboActividad.addItem(act.getNombre());
+		}
+		panelSuperior.add(comboActividad);
+
+		lblAforoMaximo = new JLabel();
+		lblAforoLibre = new JLabel();
+		panelSuperior.add(lblAforoMaximo);
+		panelSuperior.add(lblAforoLibre);
+
+		panelActividades.add(panelSuperior, BorderLayout.NORTH);
+
+		comboActividad.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				//hará cosas (tendre que actualizar las etiquetas)
+				
+			}
+		});
+
 		
 	}
 
