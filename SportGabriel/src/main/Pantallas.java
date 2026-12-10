@@ -121,12 +121,33 @@ public class Pantallas extends JFrame {
 			
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				//hará cosas (tendre que actualizar las etiquetas)
+				actualizarEtiquetasAforo();
 				
 			}
 		});
-
 		
+		//Falta:
+		/*
+		 	Permitirá seleccionar un socio existente, la actividad deseada, el día de la
+			semana y el número de plazas a reservar.
+			
+			Control de aforo: El sistema debe impedir cualquier reserva que supere las plazas disponibles para esa
+			actividad y notificarlo mediante JOptionPane.
+		 */
+		
+		
+		tabbedPane.addTab("Actividades", panelActividades);
+	}
+	
+	//métodos
+	private void actualizarEtiquetasAforo() {
+		int indice = comboActividad.getSelectedIndex();
+		if (indice < 0 || indice >= listaActividades.size()) {
+			return;
+		}
+		Actividades seleccionada = listaActividades.get(indice);
+		lblAforoMaximo.setText("Aforo máximo: " + seleccionada.getAforoMaximo());
+		lblAforoLibre.setText("Aforo libre: " + seleccionada.getInscritos());
 	}
 
 	private void crearVentanaSocio() {
