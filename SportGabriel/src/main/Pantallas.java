@@ -7,7 +7,6 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -19,7 +18,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.SwingUtilities;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
@@ -54,10 +52,15 @@ public class Pantallas extends JFrame {
 
 		tabbedPane = new JTabbedPane();
 		crearVentanaSocio();
+		crearVentanaActividades();
 		add(tabbedPane);
 
 		setSize(720, 620);
 		setLocationRelativeTo(null);
+	}
+
+	private void crearVentanaActividades() {
+		
 	}
 
 	private void crearVentanaSocio() {
@@ -137,28 +140,28 @@ public class Pantallas extends JFrame {
 		alta.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				//altaSocio();
+				altaSocio();
 			}
 		});
 
 		modificar.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				//modificarSocio();
+				modificarSocio();
 			}
 		});
 
 		eliminar.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				//eliminarSocio();
+				eliminarSocio();
 			}
 		});
 
 		limpiar.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				//limpiarFormulario();
+				limpiarFormulario();
 			}
 		});
 
@@ -166,7 +169,7 @@ public class Pantallas extends JFrame {
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
 				if (!e.getValueIsAdjusting()) {
-					//cargarSocioSeleccionado();
+					cargarSocioSeleccionado();
 				}
 			}
 		});
@@ -175,6 +178,185 @@ public class Pantallas extends JFrame {
 	}
 
 	//metodos
+	private String obtenerCuotaSeleccionada() {
+		if (cuotaBasica.isSelected()) {
+			return "Básica";
+		}
+		if (cuotaCompleta.isSelected()) {
+			return "Completa";
+		}
+		if (cuotaEstudiante.isSelected()) {
+			return "Estudiante";
+		}
+		return "";
+	}
+
+	private void marcarCuota(String cuota) {
+		cuotaVacia.setSelected(true);
+		if ("Básica".equals(cuota)) {
+			cuotaBasica.setSelected(true);
+		} else if ("Completa".equals(cuota)) {
+			cuotaCompleta.setSelected(true);
+		} else if ("Estudiante".equals(cuota)) {
+			cuotaEstudiante.setSelected(true);
+		}
+	}
+
+	private boolean validarFormulario() {
+		String nombre = campoNombre.getText().trim();
+		String apellidos = campoApellidos.getText().trim();
+		String telefonoTexto = campoTelfno.getText().trim();
+		String edadTexto = campoEdad.getText().trim();
+
+		if (nombre.isEmpty()) {
+			mostrarAviso("Escribe el nombre del socio");
+			campoNombre.requestFocus();
+			return false;
+		}
+
+		if (apellidos.isEmpty()) {
+			mostrarAviso("Escribe los apellidos del socio");
+			campoApellidos.requestFocus();
+			return false;
+		}
+
+		if (telefonoTexto.isEmpty()) {
+			mostrarAviso("Escribe el telefono del socio");
+			campoTelfno.requestFocus();
+			return false;
+		}
+
+		try {
+			long telefono = Integer.parseInt(telefonoTexto);
+			if (telefono <= 0) {
+				mostrarAviso("Introduce un número de telefono valido (números enteros)");
+				campoTelfno.requestFocus();
+				return false;
+			}
+		} catch (NumberFormatException e) {
+			mostrarAviso("Introduce un número de telefono valido (números enteros)");
+			campoTelfno.requestFocus();
+			return false;
+		}
+
+		try {
+			int edad = Integer.parseInt(edadTexto);
+			if (edad <= 0 || edad > 100) {
+				mostrarAviso("La edad debe estar entre 1 y 100.");
+				campoEdad.requestFocus();
+				return false;
+			}
+		} catch (NumberFormatException ex) {
+			mostrarAviso("Introduce una edad valida (número entero)");
+			campoEdad.requestFocus();
+			return false;
+		}
+
+		return true;
+	}
+
+	private void altaSocio() {
+		if (!validarFormulario()) {
+			return;
+		}
+
+		String nombre = campoNombre.getText().trim();
+		if (existeNombreSocio(nombre)) {
+			mostrarAviso("Ya existe un socio con ese nombre.");
+			campoNombre.requestFocusInWindow();
+			return;
+		}
+		String apellidos = campoApellidos.getText().trim();
+		int telefono = Integer.parseInt(campoTelfno.getText().trim());
+		int edad = Integer.parseInt(campoEdad.getText().trim());
+		String cuota = obtenerCuotaSeleccionada();
+		
+		modeloSocio.addRow(new Object[]{nombre, apellidos, telefono, edad, cuota});
+		limpiarFormulario();
+	}
+	
+	private boolean existeNombreSocio(String nombre) {
+		String nombreBuscado = nombre.trim();
+		for (int i = 0; i < modeloSocio.getRowCount(); i++) {
+			Object valor = modeloSocio.getValueAt(i, 0);
+			if (valor != null && valor.toString().trim().equalsIgnoreCase(nombreBuscado)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void cargarSocioSeleccionado() {
+		int fila = tablaSocios.getSelectedRow();
+		if (fila == -1) {
+			return;
+		}
+
+		campoNombre.setText(modeloSocio.getValueAt(fila, 0).toString());
+		campoApellidos.setText(modeloSocio.getValueAt(fila, 1).toString());
+		campoTelfno.setText(modeloSocio.getValueAt(fila, 2).toString());
+		campoEdad.setText(modeloSocio.getValueAt(fila, 3).toString());
+		marcarCuota(modeloSocio.getValueAt(fila, 4).toString());
+	}
+
+	private void modificarSocio() {
+		int fila = tablaSocios.getSelectedRow();
+		if (fila == -1) {
+			mostrarAviso("Selecciona el socio que quieres modificar.");
+			return;
+		}
+
+		if (!validarFormulario()) {
+			return;
+		}
+
+		String nombre = campoNombre.getText().trim();
+		String apellidos = campoApellidos.getText().trim();
+		int telefono = Integer.parseInt(campoTelfno.getText().trim());
+		int edad = Integer.parseInt(campoEdad.getText().trim());
+		String cuota = obtenerCuotaSeleccionada();
+
+		modeloSocio.setValueAt(nombre, fila, 0);
+		modeloSocio.setValueAt(apellidos, fila, 1);
+		modeloSocio.setValueAt(telefono, fila, 2);
+		modeloSocio.setValueAt(edad, fila, 3);
+		modeloSocio.setValueAt(cuota, fila, 4);
+
+		limpiarFormulario();
+	}
+
+	private void eliminarSocio() {
+		int fila = tablaSocios.getSelectedRow();
+		if (fila == -1) {
+			mostrarAviso("Selecciona el socio que quieres eliminar.");
+			return;
+		}
+
+		String nombre = modeloSocio.getValueAt(fila, 0).toString();
+		int respuesta = JOptionPane.showConfirmDialog( this, "¿Quieres eliminar a " + nombre + "?", "Confirmar eliminación",
+						JOptionPane.YES_NO_OPTION);
+
+		if (respuesta == JOptionPane.YES_OPTION) {
+			modeloSocio.removeRow(fila);
+			limpiarFormulario();
+		}
+	}
+
+	private void limpiarFormulario() {
+		tablaSocios.clearSelection();
+		campoNombre.setText("");
+		campoApellidos.setText("");
+		campoTelfno.setText("");
+		campoEdad.setText("");
+		cuotaBasica.setSelected(true);
+		campoNombre.requestFocusInWindow();
+	}
+
+	private void mostrarAviso(String mensaje) {
+		JOptionPane.showMessageDialog(this, mensaje, "Revisa los datos", JOptionPane.WARNING_MESSAGE);
+	}
+	
+	
 	
 	//PRINCIPAL
 	public static void main(String[] args) {
