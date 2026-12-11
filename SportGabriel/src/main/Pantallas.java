@@ -17,9 +17,11 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
@@ -48,11 +50,17 @@ public class Pantallas extends JFrame {
 	private JTable tablaSocios;
 	private DefaultTableModel modeloSocio;
 	private JScrollPane scrollSocios;
-	
-	//Actividades
+
+	//Actividades 
+	private JComboBox<String> comboReserva;
 	private JComboBox<String> comboActividad;
+	private JComboBox<String> comboDiaSemana;
+	private JSpinner spinnerPlazas;
+	private JButton btnReservar;
 	private JLabel lblAforoMaximo;
 	private JLabel lblAforoLibre;
+	private JTable tablaReservas;
+	private DefaultTableModel modeloReservas;
 	private ArrayList<Actividades> listaActividades;
 
 	public Pantallas() {
@@ -62,12 +70,13 @@ public class Pantallas extends JFrame {
 		tabbedPane = new JTabbedPane();
 		crearVentanaSocio();
 		crearVentanaActividades();
+		
 		add(tabbedPane);
 
 		setSize(720, 620);
 		setLocationRelativeTo(null);
 	}
-	
+
 	public static class Actividades {
 		private final String nombre;
 		private final int aforoMaximo;
@@ -88,7 +97,15 @@ public class Pantallas extends JFrame {
 		}
 
 		public int getInscritos() {
+			return inscritos;
+		}
+
+		public int getAforoLibre() {
 			return Math.max(0, aforoMaximo - inscritos);
+		}
+
+		public void reservarPlazas(int plazas) {
+			this.inscritos += plazas;
 		}
 	}
 
@@ -97,49 +114,153 @@ public class Pantallas extends JFrame {
 
 		listaActividades = new ArrayList<>();
 		listaActividades.add(new Actividades("Yoga", 20, 4));
-		listaActividades.add(new Actividades("Spinning", 15, 15));
+		listaActividades.add(new Actividades("Spinning", 20, 15));
 		listaActividades.add(new Actividades("Pilates", 18, 6));
-		listaActividades.add(new Actividades("CrossFit", 12, 5));
+		listaActividades.add(new Actividades("CrossFit", 12, 12));
 
-		JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-		panelSuperior.add(new JLabel("Actividad:"));
+		JPanel panelSuperior = new JPanel(new BorderLayout(8, 8));
 
+		JPanel panelAforo = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+		panelAforo.add(new JLabel("Actividad:"));
+
+		//Añadir las actividades al comboBox
 		comboActividad = new JComboBox<>();
 		for (Actividades act : listaActividades) {
 			comboActividad.addItem(act.getNombre());
 		}
-		panelSuperior.add(comboActividad);
+		panelAforo.add(comboActividad);
 
 		lblAforoMaximo = new JLabel();
 		lblAforoLibre = new JLabel();
-		panelSuperior.add(lblAforoMaximo);
-		panelSuperior.add(lblAforoLibre);
+		panelAforo.add(lblAforoMaximo);
+		panelAforo.add(lblAforoLibre);
 
+		JPanel panelReservaForm = new JPanel(new GridLayout(4, 2, 8, 8));
+		panelReservaForm.add(new JLabel("Socio:"));
+		comboReserva = new JComboBox<>();
+		panelReservaForm.add(comboReserva);
+
+		panelReservaForm.add(new JLabel("Día de la semana:"));
+		String[] dias = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"};
+		comboDiaSemana = new JComboBox<>(dias);
+		panelReservaForm.add(comboDiaSemana);
+
+		panelReservaForm.add(new JLabel("Número de plazas:"));
+		
+		SpinnerNumberModel modeloSpinner = new SpinnerNumberModel(1, 1, 50, 1);
+		spinnerPlazas = new JSpinner(modeloSpinner);
+		
+		panelReservaForm.add(spinnerPlazas);
+
+		panelReservaForm.add(new JLabel());
+		btnReservar = new JButton("Reservar");
+		panelReservaForm.add(btnReservar);
+
+		panelSuperior.add(panelAforo, BorderLayout.NORTH);
+		panelSuperior.add(panelReservaForm, BorderLayout.CENTER);
 		panelActividades.add(panelSuperior, BorderLayout.NORTH);
 
+		String[] columnasReservas = {"Socio", "Actividad", "Día", "Plazas"};
+		modeloReservas = new DefaultTableModel(columnasReservas, 0) {
+			@Override
+			public boolean isCellEditable(int fila, int columna) {
+				return false;
+			}
+		};
+		tablaReservas = new JTable(modeloReservas);
+		tablaReservas.setRowHeight(25);
+		JScrollPane scrollReservas = new JScrollPane(tablaReservas);
+		scrollReservas.setPreferredSize(new Dimension(650, 180));
+		panelActividades.add(scrollReservas, BorderLayout.CENTER);
+
 		comboActividad.addActionListener(new ActionListener() {
-			
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				actualizarEtiquetasAforo();
-				
 			}
 		});
-		
-		//Falta:
-		/*
-		 	Permitirá seleccionar un socio existente, la actividad deseada, el día de la
-			semana y el número de plazas a reservar.
-			
-			Control de aforo: El sistema debe impedir cualquier reserva que supere las plazas disponibles para esa
-			actividad y notificarlo mediante JOptionPane.
-		 */
-		
-		
+
+		btnReservar.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				realizarReserva();
+			}
+		});
+
+		actualizarEtiquetasAforo();
+		actualizarComboSocios();
+
 		tabbedPane.addTab("Actividades", panelActividades);
 	}
-	
+
 	//métodos
+	
+	private void actualizarComboSocios() {
+		//para que no salga un null pointer
+		if (comboReserva == null || modeloSocio == null) {
+			return;
+		}
+		//Guardamos el socio seleccionado en el momento
+		Object seleccionPrevia = comboReserva.getSelectedItem();
+		//Vaciamos el comoBox
+		comboReserva.removeAllItems();
+		//Añadimos los datos de la tabla, recorriendo las filas
+		for (int i = 0; i < modeloSocio.getRowCount(); i++) {
+			Object nombre = modeloSocio.getValueAt(i, 0);
+			Object apellidos = modeloSocio.getValueAt(i, 1);
+			//Comprobación para que la celda no este vacia
+			if (nombre != null) {
+				String etiqueta = apellidos != null && !apellidos.toString().trim().isEmpty()
+						? nombre.toString().trim() + " " + apellidos.toString().trim()
+						: nombre.toString().trim();
+				comboReserva.addItem(etiqueta);
+			}
+		}
+		//Si ya estava un socio en selección lo sigue dejando seleccionado
+		if (seleccionPrevia != null) {
+			comboReserva.setSelectedItem(seleccionPrevia);
+		}
+	}
+
+	private void realizarReserva() {
+		if (comboReserva.getItemCount() == 0 || comboReserva.getSelectedItem() == null) {
+			mostrarAviso("No hay socios registrados. Da de alta un socio primero.");
+			return;
+		}
+
+		int indiceActividad = comboActividad.getSelectedIndex();
+		if (indiceActividad < 0 || indiceActividad >= listaActividades.size()) {
+			mostrarAviso("Selecciona una actividad válida.");
+			return;
+		}
+
+		Actividades actividadSeleccionada = listaActividades.get(indiceActividad);
+		int plazasSolicitadas = (Integer) spinnerPlazas.getValue();
+		int plazasDisponibles = actividadSeleccionada.getAforoLibre();
+
+		if (plazasSolicitadas <= 0) {
+			mostrarAviso("El número de plazas a reservar debe ser mayor que 0.");
+			return;
+		}
+
+		if (plazasSolicitadas > plazasDisponibles) {
+			mostrarAviso("No hay suficientes plazas libres en " + actividadSeleccionada.getNombre()
+					+ ". Plazas disponibles: " + plazasDisponibles + ".");
+			return;
+		}
+
+		actividadSeleccionada.reservarPlazas(plazasSolicitadas);
+		actualizarEtiquetasAforo();
+
+		String socio = comboReserva.getSelectedItem().toString();
+		String dia = comboDiaSemana.getSelectedItem().toString();
+		modeloReservas.addRow(new Object[]{socio, actividadSeleccionada.getNombre(), dia, plazasSolicitadas});
+
+		spinnerPlazas.setValue(1);
+		JOptionPane.showMessageDialog(this, "Reserva realizada correctamente.", "Reserva confirmada",
+				JOptionPane.INFORMATION_MESSAGE);
+	}
+
 	private void actualizarEtiquetasAforo() {
 		int indice = comboActividad.getSelectedIndex();
 		if (indice < 0 || indice >= listaActividades.size()) {
@@ -147,7 +268,7 @@ public class Pantallas extends JFrame {
 		}
 		Actividades seleccionada = listaActividades.get(indice);
 		lblAforoMaximo.setText("Aforo máximo: " + seleccionada.getAforoMaximo());
-		lblAforoLibre.setText("Aforo libre: " + seleccionada.getInscritos());
+		lblAforoLibre.setText("Aforo libre: " + seleccionada.getAforoLibre());
 	}
 
 	private void crearVentanaSocio() {
@@ -175,7 +296,6 @@ public class Pantallas extends JFrame {
 
 		panelSocio.setPreferredSize(new Dimension(700, 150));
 		panelSuperior.add(panelSocio);
-		
 
 		JPanel panelCuotas = new JPanel(new FlowLayout(FlowLayout.CENTER));
 		panelCuotas.add(new JLabel("Cuota:"));
@@ -314,7 +434,7 @@ public class Pantallas extends JFrame {
 		}
 
 		try {
-			long telefono = Integer.parseInt(telefonoTexto);
+			long telefono = Long.parseLong(telefonoTexto);
 			if (telefono <= 0) {
 				mostrarAviso("Introduce un número de telefono valido (números enteros)");
 				campoTelfno.requestFocus();
@@ -354,14 +474,15 @@ public class Pantallas extends JFrame {
 			return;
 		}
 		String apellidos = campoApellidos.getText().trim();
-		int telefono = Integer.parseInt(campoTelfno.getText().trim());
+		long telefono = Long.parseLong(campoTelfno.getText().trim());
 		int edad = Integer.parseInt(campoEdad.getText().trim());
 		String cuota = obtenerCuotaSeleccionada();
-		
+
 		modeloSocio.addRow(new Object[]{nombre, apellidos, telefono, edad, cuota});
+		actualizarComboSocios();
 		limpiarFormulario();
 	}
-	
+
 	private boolean existeNombreSocio(String nombre) {
 		String nombreBuscado = nombre.trim();
 		for (int i = 0; i < modeloSocio.getRowCount(); i++) {
@@ -399,7 +520,7 @@ public class Pantallas extends JFrame {
 
 		String nombre = campoNombre.getText().trim();
 		String apellidos = campoApellidos.getText().trim();
-		int telefono = Integer.parseInt(campoTelfno.getText().trim());
+		long telefono = Long.parseLong(campoTelfno.getText().trim());
 		int edad = Integer.parseInt(campoEdad.getText().trim());
 		String cuota = obtenerCuotaSeleccionada();
 
@@ -409,6 +530,7 @@ public class Pantallas extends JFrame {
 		modeloSocio.setValueAt(edad, fila, 3);
 		modeloSocio.setValueAt(cuota, fila, 4);
 
+		actualizarComboSocios();
 		limpiarFormulario();
 	}
 
@@ -420,11 +542,12 @@ public class Pantallas extends JFrame {
 		}
 
 		String nombre = modeloSocio.getValueAt(fila, 0).toString();
-		int respuesta = JOptionPane.showConfirmDialog( this, "¿Quieres eliminar a " + nombre + "?", "Confirmar eliminación",
-						JOptionPane.YES_NO_OPTION);
+		int respuesta = JOptionPane.showConfirmDialog(this, "¿Quieres eliminar a " + nombre + "?",
+				"Confirmar eliminación", JOptionPane.YES_NO_OPTION);
 
 		if (respuesta == JOptionPane.YES_OPTION) {
 			modeloSocio.removeRow(fila);
+			actualizarComboSocios();
 			limpiarFormulario();
 		}
 	}
@@ -442,12 +565,10 @@ public class Pantallas extends JFrame {
 	private void mostrarAviso(String mensaje) {
 		JOptionPane.showMessageDialog(this, mensaje, "Revisa los datos", JOptionPane.WARNING_MESSAGE);
 	}
-	
-	
-	
+
 	//PRINCIPAL
 	public static void main(String[] args) {
-			Pantallas ventana = new Pantallas();
-			ventana.setVisible(true);
+		Pantallas ventana = new Pantallas();
+		ventana.setVisible(true);
 	}
 }
