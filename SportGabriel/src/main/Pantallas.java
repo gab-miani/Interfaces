@@ -1,9 +1,15 @@
 package main;
 
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -27,6 +33,10 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
 public class Pantallas extends JFrame {
+	//dias de la semana para el grafico
+	private static final String[] DIAS_SEMANA = {
+		"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"
+	};
 
 	private JTabbedPane tabbedPane;
 
@@ -57,11 +67,16 @@ public class Pantallas extends JFrame {
 	private JComboBox<String> comboDiaSemana;
 	private JSpinner spinnerPlazas;
 	private JButton btnReservar;
+	private JButton btnEliminarReserva;
 	private JLabel lblAforoMaximo;
 	private JLabel lblAforoLibre;
 	private JTable tablaReservas;
 	private DefaultTableModel modeloReservas;
 	private ArrayList<Actividades> listaActividades;
+
+	//Grafico
+	private int[] reservasPorDia = new int[DIAS_SEMANA.length];
+	private PanelGraficoLineas panelGrafico;
 
 	public Pantallas() {
 		setTitle("Gimnasio de Gabriel");
@@ -70,13 +85,105 @@ public class Pantallas extends JFrame {
 		tabbedPane = new JTabbedPane();
 		crearVentanaSocio();
 		crearVentanaActividades();
-		
+		crearVentanaGraficos();
 		add(tabbedPane);
 
 		setSize(720, 620);
 		setLocationRelativeTo(null);
 	}
 
+	//Grafco
+	private void crearVentanaGraficos() {
+		panelGrafico = new PanelGraficoLineas();
+		tabbedPane.addTab("Gráfico", panelGrafico);
+	}
+
+	private int obtenerIndiceDia(String dia) {
+		for (int i = 0; i < DIAS_SEMANA.length; i++) {
+			if (DIAS_SEMANA[i].equalsIgnoreCase(dia)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private class PanelGraficoLineas extends JPanel {
+
+		public PanelGraficoLineas() {
+			setPreferredSize(new Dimension(550, 350));
+			setBackground(Color.WHITE);
+		}
+
+		@Override
+		protected void paintComponent(Graphics g) {
+			super.paintComponent(g);
+
+			Graphics2D g2 = (Graphics2D) g;
+
+			//titulo
+			g2.setColor(Color.black);
+			g2.setFont(new Font("Arial", Font.BOLD, 18));
+			g2.drawString("Evolución de reservas (lunes a domingo)", 40, 35);
+
+			int izquierda = 70;
+			int derecha = Math.max(izquierda + 200, getWidth() - 50);
+			int superior = 75;
+			int inferior = Math.max(superior + 150, getHeight() - 80);
+
+			g2.setColor(Color.black);
+			g2.setStroke(new BasicStroke(1.5f));
+			g2.drawLine(izquierda, superior, izquierda, inferior);
+			g2.drawLine(izquierda, inferior, derecha, inferior);
+
+			int maxValor = 1;
+			
+			for (int cantidad : reservasPorDia) {
+				if (cantidad > maxValor) {
+					maxValor = cantidad;
+				}
+			}
+
+			int numDias = DIAS_SEMANA.length;
+			int anchoUtil = derecha - izquierda;
+			int altoUtil = inferior - superior - 20;
+			
+			int pasoX = anchoUtil / Math.max(1, numDias - 1);
+
+			int[] puntosX = new int[numDias];
+			int[] puntosY = new int[numDias];
+
+			g2.setFont(new Font("Arial", Font.PLAIN, 12));
+			for (int i = 0; i < numDias; i++) {
+				int x = izquierda + i * pasoX;
+				
+				int y = inferior - (int) Math.round(((double) reservasPorDia[i] / maxValor) * altoUtil);
+				puntosX[i] = x;
+				puntosY[i] = y;
+
+				
+				g2.setColor(Color.black);
+				g2.drawString(DIAS_SEMANA[i], x - 22, inferior + 22);
+			}
+
+			g2.setColor(new Color(70, 130, 220));
+			g2.setStroke(new BasicStroke(2.5f));
+			for (int i = 0; i < numDias - 1; i++) {
+				g2.drawLine(puntosX[i], puntosY[i], puntosX[i + 1], puntosY[i + 1]);
+			}
+
+			int radio = 5;
+			g2.setFont(new Font("Arial", Font.BOLD, 12));
+			for (int i = 0; i < numDias; i++) {
+				g2.setColor(new Color(220, 70, 70));
+				g2.fillOval(puntosX[i] - radio, puntosY[i] - radio, radio * 2, radio * 2);
+
+				g2.setColor(Color.BLACK);
+				g2.drawString(String.valueOf(reservasPorDia[i]), puntosX[i] - 4, puntosY[i] - 10);
+			}
+		}
+	}
+
+	//Ventana actividades
 	public static class Actividades {
 		private final String nombre;
 		private final int aforoMaximo;
@@ -106,6 +213,10 @@ public class Pantallas extends JFrame {
 
 		public void reservarPlazas(int plazas) {
 			this.inscritos += plazas;
+		}
+
+		public void liberarPlazas(int plazas) {
+			this.inscritos = Math.max(0, this.inscritos - plazas);
 		}
 	}
 
@@ -141,8 +252,7 @@ public class Pantallas extends JFrame {
 		panelReservaForm.add(comboReserva);
 
 		panelReservaForm.add(new JLabel("Día de la semana:"));
-		String[] dias = {"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"};
-		comboDiaSemana = new JComboBox<>(dias);
+		comboDiaSemana = new JComboBox<>(DIAS_SEMANA);
 		panelReservaForm.add(comboDiaSemana);
 
 		panelReservaForm.add(new JLabel("Número de plazas:"));
@@ -173,6 +283,11 @@ public class Pantallas extends JFrame {
 		scrollReservas.setPreferredSize(new Dimension(650, 180));
 		panelActividades.add(scrollReservas, BorderLayout.CENTER);
 
+		JPanel panelBotonesReserva = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
+		btnEliminarReserva = new JButton("Eliminar reserva");
+		panelBotonesReserva.add(btnEliminarReserva);
+		panelActividades.add(panelBotonesReserva, BorderLayout.SOUTH);
+
 		comboActividad.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -184,6 +299,13 @@ public class Pantallas extends JFrame {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				realizarReserva();
+			}
+		});
+
+		btnEliminarReserva.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				eliminarReservaSeleccionada();
 			}
 		});
 
@@ -256,9 +378,48 @@ public class Pantallas extends JFrame {
 		String dia = comboDiaSemana.getSelectedItem().toString();
 		modeloReservas.addRow(new Object[]{socio, actividadSeleccionada.getNombre(), dia, plazasSolicitadas});
 
+		int indiceDia = obtenerIndiceDia(dia);
+		if (indiceDia >= 0) {
+			reservasPorDia[indiceDia] += plazasSolicitadas;
+		}
+		if (panelGrafico != null) {
+			panelGrafico.repaint();
+		}
+
 		spinnerPlazas.setValue(1);
 		JOptionPane.showMessageDialog(this, "Reserva realizada correctamente.", "Reserva confirmada",
 				JOptionPane.INFORMATION_MESSAGE);
+	}
+
+	private void eliminarReservaSeleccionada() {
+		int fila = tablaReservas.getSelectedRow();
+		if (fila == -1) {
+			mostrarAviso("Selecciona la reserva que quieres eliminar.");
+			return;
+		}
+
+		String nombreActividad = modeloReservas.getValueAt(fila, 1).toString();
+		String dia = modeloReservas.getValueAt(fila, 2).toString();
+		int plazas = Integer.parseInt(modeloReservas.getValueAt(fila, 3).toString());
+
+		for (Actividades act : listaActividades) {
+			if (act.getNombre().equals(nombreActividad)) {
+				act.liberarPlazas(plazas);
+				break;
+			}
+		}
+
+		int indiceDia = obtenerIndiceDia(dia);
+		if (indiceDia >= 0) {
+			reservasPorDia[indiceDia] = Math.max(0, reservasPorDia[indiceDia] - plazas);
+		}
+
+		modeloReservas.removeRow(fila);
+		actualizarEtiquetasAforo();
+
+		if (panelGrafico != null) {
+			panelGrafico.repaint();
+		}
 	}
 
 	private void actualizarEtiquetasAforo() {
@@ -271,6 +432,8 @@ public class Pantallas extends JFrame {
 		lblAforoLibre.setText("Aforo libre: " + seleccionada.getAforoLibre());
 	}
 
+	
+	//Ventana socios
 	private void crearVentanaSocio() {
 		JPanel panelS = new JPanel(new BorderLayout(10, 10));
 
