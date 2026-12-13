@@ -9,7 +9,6 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
-import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
@@ -20,6 +19,9 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -88,9 +90,49 @@ public class Pantallas extends JFrame {
 		crearVentanaGraficos();
 		add(tabbedPane);
 
+		JMenuBar barraMenu = new JMenuBar();
+		JMenu opciones = new JMenu("Opciones");
+		
+		JMenuItem itemSocio = new JMenuItem("Socio");
+		JMenuItem itemActividad = new JMenuItem("Actividades");
+		JMenuItem itemGrafico = new JMenuItem("Gráfico");
+		
+		//Listeners de los items del menu
+		itemSocio.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				tabbedPane.setSelectedIndex(0);
+			}
+		});
+		
+		itemActividad.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				tabbedPane.setSelectedIndex(1);
+			}
+		});
+		
+		itemGrafico.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				tabbedPane.setSelectedIndex(2);
+				if (panelGrafico != null) { 
+					panelGrafico.repaint();//Para repintarlo
+				}
+			}
+		});
+		opciones.add(itemSocio);
+		opciones.add(itemActividad);
+		opciones.add(itemGrafico);
+		//Falta la otra ventna
+		
+		barraMenu.add(opciones);
+		setJMenuBar(barraMenu);
+		
 		setSize(720, 620);
 		setLocationRelativeTo(null);
 	}
+	
 
 	//Grafco
 	private void crearVentanaGraficos() {
