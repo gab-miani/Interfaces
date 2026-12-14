@@ -1,6 +1,6 @@
 package main;
 
-/** Una actividad del gimnasio y su aforo. */
+/*Una actividad del gimnasio y su aforo. */
 public class Actividad {
 	private final String nombre;
 	private final int aforoMaximo;
