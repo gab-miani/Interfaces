@@ -20,7 +20,7 @@ public class VentanaPrincipal extends JFrame {
 	private PanelOcupacion panelOcupacion;
 
 	public VentanaPrincipal() {
-		setTitle("Gimnasio de Gabriel");
+		setTitle("Gimnasio SportMiani");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
 		panelSocios = new PanelSocios();

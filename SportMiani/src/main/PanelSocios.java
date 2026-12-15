@@ -146,7 +146,7 @@ public class PanelSocios extends JPanel {
 		return panelBotones;
 	}
 
-	/** Nombre y apellidos de todos los socios, para el combo de reservas. */
+	/*Nombre y apellidos de todos los socios, para el combo de reservas. */
 	public ArrayList<String> getNombresSocios() {
 		ArrayList<String> nombres = new ArrayList<>();
 		for (int i = 0; i < modeloSocio.getRowCount(); i++) {
@@ -203,7 +203,7 @@ public class PanelSocios extends JPanel {
 		return true;
 	}
 
-	/** Muestra el aviso, pone el foco en el campo y devuelve false. */
+	/*Muestra el aviso, pone el foco en el campo y devuelve false. */
 	private boolean error(JTextField campo, String mensaje) {
 		Avisos.mostrar(this, mensaje);
 		campo.requestFocusInWindow();
