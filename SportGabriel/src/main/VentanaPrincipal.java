@@ -26,7 +26,7 @@ public class VentanaPrincipal extends JFrame {
 		panelSocios = new PanelSocios();
 		panelGrafico = new PanelGrafico();
 		panelReservas = new PanelReservas(panelGrafico);
-		panelOcupacion = new PanelOcupacion();
+		panelOcupacion = new PanelOcupacion(panelReservas.getActividades());
 
 		tabbedPane = new JTabbedPane();
 		tabbedPane.addTab("Socio", panelSocios);

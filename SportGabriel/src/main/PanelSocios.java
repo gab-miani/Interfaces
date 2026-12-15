@@ -21,7 +21,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 
-/*Pestaña de gestión de socios (alta, modificación y baja). */
+/*Pestaña de gestion de socios (alta, modificacion y baja). */
 public class PanelSocios extends JPanel {
 	private JTextField campoNombre;
 	private JTextField campoApellidos;

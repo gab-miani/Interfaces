@@ -9,7 +9,7 @@ import java.awt.Graphics2D;
 
 import javax.swing.JPanel;
 
-/*Gráfico de líneas y puntos con las reservas de cada día. */
+/*Gráfico de líneas y puntos con las reservas de cada dia */
 public class PanelGrafico extends JPanel {
 	public static final String[] DIAS_SEMANA = {
 		"Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"

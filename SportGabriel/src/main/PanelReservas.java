@@ -129,6 +129,10 @@ public class PanelReservas extends JPanel {
 		return panel;
 	}
 
+	public ArrayList<Actividad> getActividades() {
+		return listaActividades;
+	}
+
 	/** Rellena el combo de socios conservando el que estaba seleccionado. */
 	public void actualizarComboSocios(ArrayList<String> nombres) {
 		Object seleccionPrevia = comboSocio.getSelectedItem();
